@@ -3,7 +3,7 @@
  * Plugin Name: Dog Bite Settlement Calculator
  * Plugin URI: https://pinderplotkin.com
  * Description: Multi-step Dog Bite & Animal Attack Settlement Calculator with AI-powered insurance analysis and GHL lead integration.
- * Version: 1.5.15.5
+ * Version: 1.5.15.6
  * Author: Julian Obando
  * Author URI: https://pinderplotkin.com
  * License: GPL v2 or later
@@ -22,6 +22,14 @@ define('DBC_VERSION', $dbc_header['Version']);
 define('DBC_PLUGIN_DIR',      plugin_dir_path(__FILE__));
 define('DBC_PLUGIN_URL',      plugin_dir_url(__FILE__));
 define('DBC_PLUGIN_BASENAME', plugin_basename(__FILE__));
+
+// Security: lead data must never be written to a web-readable log. Remove any legacy debug log.
+add_action('init', function () {
+    $legacy_log = DBC_PLUGIN_DIR . 'ghl_debug.log';
+    if (file_exists($legacy_log)) {
+        @unlink($legacy_log);
+    }
+});
 
 // Auto-updates from GitHub via Plugin Update Checker
 if ( file_exists( DBC_PLUGIN_DIR . 'plugin-update-checker/plugin-update-checker.php' ) ) {

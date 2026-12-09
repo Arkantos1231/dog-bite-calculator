@@ -118,8 +118,6 @@ class DBC_Form_Handler
 
     private static function send_to_ghl($api_key, $location_id, $name, $email, $phone, $form_data, $settlement_range = '')
     {
-        $log_file = DBC_PLUGIN_DIR . 'ghl_debug.log';
-
         // Build note content
         $note = "=== DOG BITE SETTLEMENT CALCULATOR LEAD ===\n";
         $note .= "State: "              . ($form_data['state']            ?? '') . "\n";
@@ -169,12 +167,6 @@ class DBC_Form_Handler
             'customFields' => $custom_fields,
         );
 
-        // Log payload
-        $log_entry  = "---MVA---\n";
-        $log_entry .= "Time: " . date('Y-m-d H:i:s') . "\n";
-        $log_entry .= "Payload: " . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
-        file_put_contents($log_file, $log_entry, FILE_APPEND);
-
         $api_url = 'https://services.leadconnectorhq.com/contacts/';
         $headers = array(
             'Authorization' => 'Bearer ' . $api_key,
@@ -208,9 +200,6 @@ class DBC_Form_Handler
                 'timeout'  => 15,
             ));
         }
-
-        // Log response
-        file_put_contents($log_file, "Response: $resp_code | ContactID: $contact_id\n", FILE_APPEND);
 
         // Add note to contact
         if ($contact_id) {

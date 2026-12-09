@@ -24,10 +24,7 @@ class DBC_AI_Engine
      */
     public function generate_analysis($form_data, $math_result)
     {
-        $log_file = defined('DBC_PLUGIN_DIR') ? DBC_PLUGIN_DIR . 'ghl_debug.log' : '';
-
         if (empty($this->api_key)) {
-            if ($log_file) file_put_contents($log_file, "---OPENAI---\nTime: " . date('Y-m-d H:i:s') . "\nERROR: OpenAI API key is not configured.\n", FILE_APPEND);
             return false;
         }
 
@@ -53,15 +50,6 @@ class DBC_AI_Engine
             'max_tokens'  => 600,
         );
 
-        if ($log_file) {
-            $log_entry  = "---OPENAI---\n";
-            $log_entry .= "Time: "  . date('Y-m-d H:i:s') . "\n";
-            $log_entry .= "Model: " . $this->model . "\n";
-            $log_entry .= "State: " . ($form_data['state'] ?? 'unknown') . " | Bills: $" . ($form_data['totalMedBills'] ?? '0') . "\n";
-            $log_entry .= "Sending request to OpenAI...\n";
-            file_put_contents($log_file, $log_entry, FILE_APPEND);
-        }
-
         $response = wp_remote_post('https://api.openai.com/v1/chat/completions', array(
             'headers' => array(
                 'Authorization' => 'Bearer ' . $this->api_key,
@@ -74,7 +62,6 @@ class DBC_AI_Engine
         if (is_wp_error($response)) {
             $err = $response->get_error_message();
             error_log('MVA AI Engine Error: ' . $err);
-            if ($log_file) file_put_contents($log_file, "OPENAI ERROR (wp_error): " . $err . "\n", FILE_APPEND);
             return false;
         }
 
@@ -83,17 +70,11 @@ class DBC_AI_Engine
 
         if ($code !== 200) {
             error_log('MVA AI Engine HTTP ' . $code . ': ' . $body_raw);
-            if ($log_file) file_put_contents($log_file, "OPENAI ERROR HTTP $code: " . $body_raw . "\n", FILE_APPEND);
             return false;
         }
 
         $decoded = json_decode($body_raw, true);
         $content = isset($decoded['choices'][0]['message']['content']) ? trim($decoded['choices'][0]['message']['content']) : null;
-
-        if ($log_file) {
-            $tokens_used = isset($decoded['usage']['total_tokens']) ? $decoded['usage']['total_tokens'] : 'N/A';
-            file_put_contents($log_file, "OPENAI SUCCESS | HTTP $code | Tokens: $tokens_used\nResponse: " . ($content ?: 'empty') . "\n", FILE_APPEND);
-        }
 
         return $content ?: false;
     }
