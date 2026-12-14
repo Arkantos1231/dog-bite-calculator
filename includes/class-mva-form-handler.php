@@ -146,7 +146,7 @@ class DBC_Form_Handler
         // Custom fields for filtering/sorting in GHL
         $custom_fields = array(
             // Practice Area must match the GHL dropdown option exactly (English).
-            array('key' => 'practice_area',                  'field_value' => 'Dog Bite'),
+            array('key' => 'what_type_of_case_do_you_have',                  'field_value' => 'Dog Bite'),
             array('key' => 'state_jurisdiction',             'field_value' => ($form_data['state']      ?? '')),
             array('key' => 'state_calculator',               'value' => ($form_data['state']            ?? '')),
             array('key' => 'settlement_range_calculator',    'value' => $settlement_range),
