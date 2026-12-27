@@ -97,6 +97,9 @@ class DBC_Form_Handler
             }
         }
 
+        if (!$ghl_api_key || !$ghl_location_id) {
+            error_log('[dog-bite-calculator] GHL API key or location ID is empty: lead was not sent to GHL.');
+        }
         if ($ghl_api_key && $ghl_location_id && $name && $email) {
             self::send_to_ghl(
                 $ghl_api_key,

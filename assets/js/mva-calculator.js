@@ -125,6 +125,7 @@
       ],
       question_of: 'QUESTION {n} OF {total}',
       back: '← Back', continue: 'Continue →', calculate: 'Calculate Value ⚖️',
+      range_label: 'Estimated Settlement Range', range_to: 'to', range_incomplete: 'Please complete all the steps to get your settlement range.', victim_minor: 'Minor Victim (Age ', victim_adult: 'Adult Victim (Age ',
       see_results: 'See My Results ⚖️', edit: '← Edit', contact_info: 'CONTACT INFO',
       lead_title: 'Almost There!',
       lead_desc: 'Enter your contact info to receive your personalized settlement estimate and AI case analysis.',
@@ -272,6 +273,7 @@
       ],
       question_of: 'PREGUNTA {n} DE {total}',
       back: '← Atrás', continue: 'Continuar →', calculate: 'Calcular Valor ⚖️',
+      range_label: 'Rango Estimado de Acuerdo', range_to: 'a', range_incomplete: 'Completa todos los pasos para obtener tu rango de acuerdo.', victim_minor: 'Víctima menor de edad (', victim_adult: 'Víctima adulta (',
       see_results: 'Ver Mis Resultados ⚖️', edit: '← Editar', contact_info: 'DATOS DE CONTACTO',
       lead_title: '¡Casi Listo!',
       lead_desc: 'Ingresa tu información de contacto para recibir tu estimado personalizado y análisis de caso con IA.',
@@ -407,6 +409,35 @@
 
   var lang = (typeof window !== 'undefined' && window.dbcAjax && window.dbcAjax.lang) ? window.dbcAjax.lang : 'en';
   var T = TRANSLATIONS[lang] || TRANSLATIONS['en'];
+  var STATE_ES = {"Alabama": "Alabama", "Alaska": "Alaska", "Arizona": "Arizona", "Arkansas": "Arkansas", "California": "California", "Colorado": "Colorado", "Connecticut": "Connecticut", "Delaware": "Delaware", "Florida": "Florida", "Georgia": "Georgia", "Hawaii": "Hawái", "Idaho": "Idaho", "Illinois": "Illinois", "Indiana": "Indiana", "Iowa": "Iowa", "Kansas": "Kansas", "Kentucky": "Kentucky", "Louisiana": "Luisiana", "Maine": "Maine", "Maryland": "Maryland", "Massachusetts": "Massachusetts", "Michigan": "Míchigan", "Minnesota": "Minnesota", "Mississippi": "Misisipi", "Missouri": "Misuri", "Montana": "Montana", "Nebraska": "Nebraska", "Nevada": "Nevada", "New Hampshire": "Nuevo Hampshire", "New Jersey": "Nueva Jersey", "New Mexico": "Nuevo México", "New York": "Nueva York", "North Carolina": "Carolina del Norte", "North Dakota": "Dakota del Norte", "Ohio": "Ohio", "Oklahoma": "Oklahoma", "Oregon": "Oregón", "Pennsylvania": "Pensilvania", "Rhode Island": "Rhode Island", "South Carolina": "Carolina del Sur", "South Dakota": "Dakota del Sur", "Tennessee": "Tennessee", "Texas": "Texas", "Utah": "Utah", "Vermont": "Vermont", "Virginia": "Virginia", "Washington": "Washington", "West Virginia": "Virginia Occidental", "Wisconsin": "Wisconsin", "Wyoming": "Wyoming", "Washington D.C.": "Washington D. C."};
+  function stateLabel(n){ return lang === 'es' && STATE_ES[n] ? STATE_ES[n] : n; }
+  var SYSTEM_ES = { 'One-Bite Rule': 'Regla de la primera mordida', 'Strict Liability': 'Responsabilidad estricta', 'Mixed — Strict/Negligence': 'Mixto: responsabilidad estricta / negligencia' };
+  var NOTE_ES = {
+    strict: 'Responsabilidad estricta: el dueño responde por la mordida aunque no supiera que el perro era peligroso.',
+    negligence: 'El dueño responde si sabía, o debía saber, que el perro era peligroso, o si fue negligente.',
+    mixed: 'Combina responsabilidad estricta (en ciertos daños) con reglas de negligencia. Depende de las circunstancias.'
+  };
+  function systemLabel(sys) { return (lang === 'es' && SYSTEM_ES[sys]) ? SYSTEM_ES[sys] : sys; }
+  function lawNote(law) { return (lang === 'es') ? (NOTE_ES[law.liability] || NOTE_ES.negligence) : law.note; }
+  var PH_SELECT = lang === 'es' ? 'Seleccionar...' : 'Select...';
+
+  function ctaBlock() {
+    var WPc = (typeof window !== 'undefined' && window.dbcAjax) ? window.dbcAjax : {};
+    var es = lang === 'es';
+    var phone = WPc.ctaPhone || '';
+    var url = WPc.ctaUrl || (phone ? 'tel:' + phone : '');
+    if (!url) return null;
+    var box = el('div', 'mva-result-cta');
+    box.style.cssText = 'margin-top:20px;text-align:center;';
+    var a = document.createElement('a');
+    a.href = url; a.className = 'mva-cta-button';
+    a.style.cssText = 'display:inline-block;background:#8b1a3c;color:#fff;padding:14px 28px;border-radius:8px;font-weight:700;text-decoration:none;';
+    a.textContent = es ? 'Revisar Mi Caso sin Costo' : 'Review My Case for Free';
+    var p = el('p'); p.style.cssText = 'margin:8px 0 0;font-size:13px;color:#5b6b7a;';
+    p.textContent = es ? 'Habla con un abogado para maximizar tu reclamo.' : 'Talk to a lawyer to maximize your claim.';
+    box.appendChild(a); box.appendChild(p);
+    return box;
+  }
   var STEPS = T.steps;
 
   /* ========== GA4 TRACKING ========== */
@@ -626,10 +657,10 @@
     var wrap = el('div', 'mva-field');
     var lbl = el('label', 'mva-label'); lbl.textContent = label;
     var sel = el('select', 'mva-select');
-    var def = document.createElement('option'); def.value = ''; def.textContent = 'Select...';
+    var def = document.createElement('option'); def.value = ''; def.textContent = PH_SELECT;
     sel.appendChild(def);
     options.forEach(function (o) {
-      var opt = document.createElement('option'); opt.value = o; opt.textContent = o;
+      var opt = document.createElement('option'); opt.value = o; opt.textContent = (field === 'state') ? stateLabel(o) : o;
       if (state.data[field] === o) opt.selected = true;
       sel.appendChild(opt);
     });
@@ -657,8 +688,8 @@
         frag.appendChild(select('state', US_STATES, T.state_label));
         if (d.state && DOG_BITE_LAWS[d.state]) {
           var lb = el('div', 'mva-law-box');
-          lb.innerHTML = '<div class="mva-law-system">⚖️ ' + DOG_BITE_LAWS[d.state].system + '</div>' +
-            '<div class="mva-law-note">' + DOG_BITE_LAWS[d.state].note + '</div>';
+          lb.innerHTML = '<div class="mva-law-system">⚖️ ' + systemLabel(DOG_BITE_LAWS[d.state].system) + '</div>' +
+            '<div class="mva-law-note">' + lawNote(DOG_BITE_LAWS[d.state]) + '</div>';
           frag.appendChild(lb);
         }
         frag.appendChild(input('incidentDate', 'date', '', T.accident_date));
@@ -715,7 +746,9 @@
       case 3:
         title.textContent = T.step3_title; desc.textContent = T.step3_desc;
         frag.appendChild(title); frag.appendChild(desc);
-        frag.appendChild(input('victimAge', 'number', T.victim_age_ph, T.victim_age));
+        var ageField = input('victimAge', 'number', T.victim_age_ph, T.victim_age);
+        var ageInp = ageField.querySelector('input'); if (ageInp) { ageInp.min = '0'; ageInp.max = '110'; ageInp.step = '1'; }
+        frag.appendChild(ageField);
         var av = parseInt(d.victimAge);
         if (!isNaN(av) && av < 18) frag.appendChild(infoBox(T.child_warning, 'gold'));
         frag.appendChild(textarea('incidentDesc', T.incident_ph, T.incident_desc));
@@ -908,10 +941,10 @@
     h2.style.cssText = "";
     h2.textContent = T.settlement_analysis;
     var sl = el('div', 'mva-result-state');
-    var st = d.state || '';
-    if (d.state && DOG_BITE_LAWS[d.state]) st += ' · ' + DOG_BITE_LAWS[d.state].system;
+    var st = stateLabel(d.state || '');
+    if (d.state && DOG_BITE_LAWS[d.state]) st += ' · ' + systemLabel(DOG_BITE_LAWS[d.state].system);
     var an = parseInt(d.victimAge);
-    if (!isNaN(an)) st += ' · ' + (an < 18 ? 'Minor Victim (Age ' + an + ')' : 'Adult Victim (Age ' + an + ')');
+    if (!isNaN(an)) st += ' · ' + (an < 18 ? T.victim_minor : T.victim_adult) + (lang === 'es' ? 'edad ' : 'Age ') + an + ')';
     sl.textContent = st; tw.appendChild(h2); tw.appendChild(sl);
     var editBtn = el('button', 'mva-edit-btn'); editBtn.type = 'button'; editBtn.textContent = T.edit;
     editBtn.addEventListener('click', function () { state.showResults = false; state.showLead = false; state.aiLoading = false; state.aiAnalysis = ''; state.aiError = ''; render(); });
@@ -921,7 +954,7 @@
     if (math.law && math.law.liability === 'negligence' && d.priorBiteHistory !== 'yes') {
       var obw = el('div', 'mva-one-bite-warning');
       obw.innerHTML = '<div class="mva-one-bite-title">' + T.one_bite_warning_title + '</div>' +
-        '<div class="mva-one-bite-desc">' + (d.state || '') + T.one_bite_warning_desc + '</div>';
+        '<div class="mva-one-bite-desc">' + stateLabel(d.state || '') + T.one_bite_warning_desc + '</div>';
       card.appendChild(obw);
     }
 
@@ -932,8 +965,8 @@
     } else if (state.settlementLow && state.settlementHigh) {
       var rangeDiv = el('div', 'mva-range-display');
       rangeDiv.innerHTML =
-        '<div class="mva-range-label">Estimated Settlement Range</div>' +
-        '<div class="mva-range-value">' + fmt(state.settlementLow) + ' <span class="mva-range-to">to</span> ' + fmt(state.settlementHigh) + '</div>';
+        '<div class="mva-range-label">' + T.range_label + '</div>' +
+        '<div class="mva-range-value">' + fmt(state.settlementLow) + ' <span class="mva-range-to">' + T.range_to + '</span> ' + fmt(state.settlementHigh) + '</div>';
       rangeWrap.appendChild(rangeDiv);
       var db = el('div', 'mva-disclaimer-box');
       db.innerHTML = '<strong>' + T.disclaimer_label + ':</strong> ' +
@@ -942,9 +975,10 @@
     } else if (state.aiError) {
       rangeWrap.innerHTML = '<div class="mva-ai-error">' + state.aiError + '</div>';
     } else {
-      rangeWrap.innerHTML = '<div class="mva-ai-error">Please complete all the steps to get your settlement range.</div>';
+      rangeWrap.innerHTML = '<div class="mva-ai-error">' + T.range_incomplete + '</div>';
     }
     card.appendChild(rangeWrap);
+    if (state.settlementLow && state.settlementHigh) { var cb = ctaBlock(); if (cb) card.appendChild(cb); }
     root.appendChild(card);
   }
 
