@@ -978,7 +978,7 @@
       rangeWrap.innerHTML = '<div class="mva-ai-error">' + T.range_incomplete + '</div>';
     }
     card.appendChild(rangeWrap);
-    if (state.settlementLow && state.settlementHigh) { var cb = ctaBlock(); if (cb) card.appendChild(cb); }
+    if (!state.aiLoading) { var cb = ctaBlock(); if (cb) card.appendChild(cb); }
     root.appendChild(card);
   }
 
